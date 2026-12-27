@@ -1,43 +1,14 @@
-const GOOGLE_REVIEW_LINK = 'https://share.google/B7M1F0JFeexef85S9';
-// Opens Google's "write a review" box directly, unlike the share link above.
-const GOOGLE_WRITE_REVIEW_LINK = 'https://g.page/r/CXXJ44jnjdv3EAE/review';
-
-type Review = {
-  name: string;
-  badge?: string;
-  text?: string;
-};
-
-const reviews: Review[] = [
-  {
-    name: 'Amira Aoude',
-    text: 'I am very satisfied with my experience with LocalFix. I especially appreciate that the developer is located in Fresno making it easier to keep in touch and reach out to him when needed.',
-  },
-  {
-    name: 'Ahmed Shousha',
-    badge: 'Local Guide',
-    text: 'Ask for the new AI integration, will save a lot of time, great work.',
-  },
-  { name: 'Kevin MacNeill', badge: 'Local Guide' },
-  { name: 'Maria Hernandez', badge: 'Local Guide' },
-  { name: 'Dipika Parihar' },
-  { name: 'Tamara Kokotovic' },
-];
+import Stars from './Stars';
+import {
+  GOOGLE_REVIEW_LINK,
+  GOOGLE_WRITE_REVIEW_LINK,
+  ratingLabel,
+  reviewCount,
+  reviews,
+} from '../content/reviews';
 
 const textReviews = reviews.filter((r) => r.text);
 const ratingOnlyReviews = reviews.filter((r) => !r.text);
-
-function Stars({ size = 16 }: { size?: number }) {
-  return (
-    <div className="flex gap-0.5">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <svg key={i} width={size} height={size} viewBox="0 0 20 20" style={{ fill: 'var(--lf-accent)' }} aria-hidden="true">
-          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-        </svg>
-      ))}
-    </div>
-  );
-}
 
 function GoogleLogo() {
   return (
@@ -99,7 +70,7 @@ export default function Testimonials() {
               border: '1px solid var(--lf-line)',
               textDecoration: 'none',
             }}
-            aria-label="See all 6 Google reviews"
+            aria-label={`See all ${reviewCount} Google reviews`}
           >
             <GoogleLogo />
             <div>
@@ -113,7 +84,7 @@ export default function Testimonials() {
                     lineHeight: 1,
                   }}
                 >
-                  5.0
+                  {ratingLabel}
                 </span>
                 <Stars size={14} />
               </div>
@@ -125,7 +96,7 @@ export default function Testimonials() {
                   marginTop: '2px',
                 }}
               >
-                6 reviews on Google
+                {reviewCount} reviews on Google
               </p>
             </div>
           </a>

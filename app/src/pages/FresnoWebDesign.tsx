@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import ServiceHero from '../components/ServiceHero';
 import ProblemSection from '../sections/ProblemSection';
+import RelatedWork from '../components/RelatedWork';
+import { relatedWork } from '../content/relatedWork';
 import ServiceDetails from '../components/ServiceDetails';
 import PricingBlock from '../components/PricingBlock';
 import HowItWorks from '../components/HowItWorks';
@@ -39,6 +41,7 @@ export default function FresnoWebDesign() {
         secondaryCtaText="Text me - (559) 389-8850"
       />
       <ProblemSection {...content.problem} stat={null} />
+      <RelatedWork {...relatedWork.fresnoWebDesign} />
       <ServiceDetails {...content.details} />
       <PricingBlock />
       <HowItWorks />

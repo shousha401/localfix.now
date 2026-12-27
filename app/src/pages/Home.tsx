@@ -26,8 +26,8 @@ export default function Home() {
         canonical="https://localfix.now/"
       />
       <HeroSection onScrollTo={scrollToSection} />
-      <ServicesBlock />
       <RecentWork />
+      <ServicesBlock />
       <Testimonials />
       <HowItWorks />
       <AboutBlock />

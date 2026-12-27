@@ -1,5 +1,5 @@
 import { useContext, useEffect } from 'react';
-import { SeoContext } from '../seo-context';
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_ALT, SITE_ORIGIN, SeoContext } from '../seo-context';
 
 type Props = {
   title: string;
@@ -10,6 +10,10 @@ type Props = {
   canonical?: string;
   /** Set on pages that should not be indexed (e.g. the thank-you page). */
   noindex?: boolean;
+  /** Site-relative 1200x630 link-preview image; omit for the site default. */
+  image?: string;
+  /** Alt text for `image`. */
+  imageAlt?: string;
 };
 
 const INDEXABLE = 'index, follow, max-image-preview:large';
@@ -25,7 +29,7 @@ const NOINDEX = 'noindex, nofollow';
  *   mount and on every route change. Mutating tags rather than adding new
  *   ones keeps exactly one of each — no duplicates.
  */
-export default function RouteSeo({ title, description, canonical, noindex = false }: Props) {
+export default function RouteSeo({ title, description, canonical, noindex = false, image, imageAlt }: Props) {
   const collectorRef = useContext(SeoContext);
   const robots = noindex ? NOINDEX : INDEXABLE;
 
@@ -33,7 +37,7 @@ export default function RouteSeo({ title, description, canonical, noindex = fals
     // SSR only: the prerender renders each route once, synchronously, so
     // recording this route's SEO for scripts/prerender.mjs is safe here.
     // eslint-disable-next-line react-hooks/refs
-    collectorRef.current = { title, description, canonical, robots };
+    collectorRef.current = { title, description, canonical, robots, image, imageAlt };
   }
 
   useEffect(() => {
@@ -53,7 +57,17 @@ export default function RouteSeo({ title, description, canonical, noindex = fals
       removeMeta('property', 'og:url');
       removeLink('canonical');
     }
-  }, [title, description, canonical, robots]);
+    // Same values as entry-server.tsx's buildHead: the route's own preview
+    // image, or back to the default on pages without one.
+    const imageUrl = SITE_ORIGIN + (image ?? DEFAULT_OG_IMAGE);
+    const alt = image ? (imageAlt ?? DEFAULT_OG_IMAGE_ALT) : DEFAULT_OG_IMAGE_ALT;
+    setMeta('property', 'og:image', imageUrl);
+    setMeta('property', 'og:image:width', '1200');
+    setMeta('property', 'og:image:height', '630');
+    setMeta('property', 'og:image:alt', alt);
+    setMeta('name', 'twitter:image', imageUrl);
+    setMeta('name', 'twitter:image:alt', alt);
+  }, [title, description, canonical, robots, image, imageAlt]);
 
   return null;
 }

@@ -9,10 +9,13 @@
     <link rel="preconnect" href="https://www.google-analytics.com" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Fonts are self-hosted and bundled via @fontsource (see src/index.css).
-         No external Google Fonts request, so the real font is ready on first
-         paint with no swap flash. The display font (Newsreader, used by every
-         heading) is preloaded so it's in hand before the first paint. -->
+    <!-- Fonts are self-hosted and bundled via @fontsource (see src/index.css),
+         so there is no external Google Fonts request. The display font
+         (Newsreader, used by every heading) and Inter are preloaded so they
+         usually arrive before the first paint; on a slow connection the page
+         can first paint with the fallback fonts and swap when they arrive
+         (index.css scales the Georgia fallback to Newsreader's metrics so the
+         headings keep their line breaks). -->
     <link rel="preload" href="/fonts/newsreader-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 
@@ -58,15 +61,11 @@
     </script>
 
     <meta property="og:site_name" content="LocalFix" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="LocalFix — Better websites. Less busywork." />
     <meta property="og:locale" content="en_US" />
-    <meta name="twitter:image:alt" content="LocalFix — Better websites. Less busywork." />
     <meta name="author" content="LocalFix" />
 
-    <!-- Per-route title, description, canonical, og:*, twitter:*, robots, and
-         geo.* tags are injected per route by the build-time prerender
+    <!-- Per-route title, description, canonical, og:* (including og:image,
+         its size and alt), twitter:*, robots, and geo.* tags are injected per route by the build-time prerender
          (scripts/prerender.mjs + src/entry-server.tsx), and kept in sync
          during client-side navigation by src/pages/RouteSeo.tsx. -->
 

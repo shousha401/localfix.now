@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useSyncExternalStore } from 'react';
-import Lenis from 'lenis';
 import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { markSpaNavigation } from './lib/navigation-state';
+import { scrollBehavior } from './lib/navigation-state';
 import { currentTheme, subscribe, type ThemeName } from './lib/theme';
 
 // Prerender/hydration snapshot: the FX layer never renders server-side.
@@ -31,56 +30,37 @@ function AppShell() {
   const theme = useSyncExternalStore(subscribe, currentTheme, getServerTheme);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      return;
-    }
-
-    const lenis = new Lenis({
-      lerp: 0.1,
-      smoothWheel: true,
-    });
-
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-
-    return () => {
-      lenis.destroy();
-    };
-  }, []);
-
-  useEffect(() => {
     initAnalytics();
   }, []);
 
-  const isFirstLocation = useRef(true);
   useEffect(() => {
-    if (isFirstLocation.current) {
-      isFirstLocation.current = false;
-    } else {
-      markSpaNavigation();
-    }
     trackPageview(location.pathname + location.search);
   }, [location.pathname, location.search]);
 
+  const isFirstRoute = useRef(true);
   useEffect(() => {
+    const isFirst = isFirstRoute.current;
+    isFirstRoute.current = false;
+
     if (location.hash) {
       window.setTimeout(() => {
-        document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: scrollBehavior() });
       }, 0);
       return;
     }
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // On the first render the browser owns the scroll position: the top on a
+    // fresh visit, the restored spot on reload, or wherever the visitor has
+    // already scrolled the prerendered page. Only route changes reset it.
+    if (isFirst) return;
+
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }, [location.pathname, location.hash]);
 
   function scrollToSection(id: string) {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+      el.scrollIntoView({ behavior: scrollBehavior() });
     }
   }
 

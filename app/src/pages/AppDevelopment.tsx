@@ -1,8 +1,9 @@
 import ServiceHero from '../components/ServiceHero';
 import ProblemSection from '../sections/ProblemSection';
+import RelatedWork from '../components/RelatedWork';
+import { relatedWork } from '../content/relatedWork';
 import ServiceDetails from '../components/ServiceDetails';
 import HowItWorks from '../components/HowItWorks';
-import RecentWork from '../components/RecentWork';
 import AboutBlock from '../components/AboutBlock';
 import Faq from '../components/Faq';
 import ServiceSchema from '../components/ServiceSchema';
@@ -131,15 +132,21 @@ export default function AppDevelopment() {
         eyebrow="APP DEVELOPMENT — FRESNO & CENTRAL VALLEY"
         headline="App Development in Fresno —"
         headlineAccent="Android, iOS & TV Apps"
+        // On phones 399–407px wide "App Development in" fits on one line in the
+        // fallback font (350px) but not in Newsreader (360px), so the headline grew
+        // from three lines to four when the font arrived. In a 340px box both fonts
+        // break it the same way, as the real font does anyway: App Development /
+        // in Fresno — / Android, iOS & TV / Apps.
+        headlineClassName="max-[407px]:mx-auto max-[407px]:max-w-[340px]"
         subheadline="Cross-platform apps built with React Native and Expo — for phones, tablets, and TVs. One Fresno developer, end to end: interface, video layer, offline behavior, and error recovery, tested on real hardware."
         primaryCtaText="Get a Free Review"
         secondaryCtaText="Text me - (559) 389-8850"
       />
       <ProblemSection {...content.problem} stat={null} />
+      <RelatedWork {...relatedWork.appDevelopment} />
       <ServiceDetails {...content.details} />
       <ShoushaTvProof />
       <HowItWorks />
-      <RecentWork />
       <AboutBlock />
       <Faq items={content.faqs} />
       <ContactFooterSection />

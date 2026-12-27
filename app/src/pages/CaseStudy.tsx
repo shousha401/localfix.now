@@ -65,7 +65,13 @@ export default function CaseStudy() {
 
   return (
     <>
-      <RouteSeo title={study.seo.title} description={study.seo.description} canonical={url} />
+      <RouteSeo
+        title={study.seo.title}
+        description={study.seo.description}
+        canonical={url}
+        image={`/og/${study.slug}.jpg`}
+        imageAlt={`${study.client} — case study by LocalFix`}
+      />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
 
       <section
@@ -99,7 +105,7 @@ export default function CaseStudy() {
           </span>
 
           <h1
-            className="mt-4"
+            className={study.headlineClassName ? `mt-4 ${study.headlineClassName}` : 'mt-4'}
             style={{
               fontFamily: serif,
               fontWeight: 700,
@@ -252,6 +258,28 @@ export default function CaseStudy() {
                 </p>
               )}
             </div>
+
+            {study.quote && (
+              <figure
+                className="rounded-2xl bg-lf-card p-6 md:p-8"
+                style={{ border: '1px solid var(--lf-line)', borderLeft: '4px solid var(--lf-accent)' }}
+              >
+                <blockquote
+                  style={{
+                    fontFamily: serif,
+                    fontSize: 'clamp(1.25rem, 2.4vw, 1.5rem)',
+                    lineHeight: 1.45,
+                    color: 'var(--lf-ink)',
+                  }}
+                >
+                  <p>“{study.quote.text}”</p>
+                </blockquote>
+                <figcaption className="mt-4" style={{ fontFamily: inter, fontSize: '0.9375rem', color: 'var(--lf-body-2)' }}>
+                  <span style={{ fontWeight: 600, color: 'var(--lf-ink)' }}>{study.quote.name}</span>
+                  {study.quote.role && <span>, {study.quote.role}</span>}
+                </figcaption>
+              </figure>
+            )}
           </div>
 
           <aside className="space-y-6">

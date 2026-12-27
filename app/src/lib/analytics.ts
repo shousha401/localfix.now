@@ -44,6 +44,46 @@ export function initAnalytics() {
   } else {
     setTimeout(loadScript, 2000);
   }
+
+  document.addEventListener('click', trackContactClick, true);
+}
+
+type EventParams = Record<string, string | number | boolean>;
+
+/** Send a GA4 event. No-op (like trackPageview) when analytics is off.
+ *  Never pass anything a visitor typed or a phone number / email address. */
+export function trackEvent(name: string, params: EventParams = {}) {
+  if (!GA_ID || typeof window === 'undefined' || typeof window.gtag !== 'function') return;
+  window.gtag('event', name, params);
+}
+
+const CONTACT_METHODS: Record<string, 'sms' | 'phone' | 'email'> = {
+  'sms:': 'sms',
+  'tel:': 'phone',
+  'mailto:': 'email',
+};
+
+/** Delegated listener (installed once by initAnalytics): sends contact_click
+ *  for sms:/tel:/mailto: links with the method and where on the page the
+ *  link sits, never the number or address itself. */
+function trackContactClick(event: MouseEvent) {
+  if (!(event.target instanceof Element)) return;
+  const link = event.target.closest('a[href]');
+  if (!link) return;
+  const href = (link.getAttribute('href') ?? '').trim().toLowerCase();
+  const prefix = Object.keys(CONTACT_METHODS).find((p) => href.startsWith(p));
+  if (!prefix) return;
+
+  const location =
+    link.closest('[data-track-location]')?.getAttribute('data-track-location') ||
+    link.closest('section[id]')?.id ||
+    'unknown';
+
+  trackEvent('contact_click', {
+    method: CONTACT_METHODS[prefix],
+    link_location: location,
+    page_path: window.location.pathname,
+  });
 }
 
 /** Send a GA4 page_view for the current SPA route. */

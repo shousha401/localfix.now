@@ -1,9 +1,13 @@
 /* Fonts are self-hosted (bundled with the site via @fontsource) instead of
-   loaded from Google Fonts. Because the files ship from our own origin and are
-   discovered through this render-blocking CSS, the real font is available on
-   first paint — no external request to wait on, so no font-swap flash on page
-   or route changes. Family names below match those used throughout the app
-   ('Newsreader', 'Inter', 'Space Mono'), so no component styles need to change.
+   loaded from Google Fonts, so there is no third-party request to wait on,
+   and index.html preloads the Newsreader and Inter files. On a fast
+   connection they are usually ready by the first paint; on a slow one the
+   first paint can still use the fallback fonts (font-display: swap) and
+   switch when the files arrive. The metric-matched 'Georgia' faces below keep
+   that switch from re-wrapping the headings. Once loaded, the fonts are reused
+   on client-side route changes. Family names below match those used
+   throughout the app ('Newsreader', 'Inter', 'Space Mono'), so no component
+   styles need to change.
 
    The display font is Newsreader, not Fraunces. Fraunces' bold "f" has a top
    arm whose ink overhangs its own advance box and lands on the following
@@ -28,7 +32,171 @@
   font-style: italic;
   font-display: swap;
   font-weight: 100 900;
-  src: url('@fontsource-variable/newsreader/files/newsreader-latin-standard-italic.woff2') format('woff2-variations');
+  /* Weight-only italic file (64.5 KB instead of the 147 KB weight + opsz
+     "standard" one). The only italic text is the short signature line in
+     AboutBlock; without the opsz axis it renders at the font's default
+     optical size. */
+  src: url('@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2') format('woff2-variations');
+}
+/* Metric-matched fallback for Newsreader.
+   On a slow connection the first paint can come before the 132 KB Newsreader
+   file arrives; with font-display: swap the headings then show the next font
+   in their stack (Georgia on Windows, macOS and iOS) and switch when Newsreader
+   loads. Georgia is much wider than Newsreader, so headings used to wrap onto
+   extra lines and everything below them jumped at the switch.
+
+   These rules re-declare the 'Georgia' family that every Newsreader stack
+   already names next ('Newsreader', Georgia, 'Times New Roman', serif), built
+   from the locally installed Georgia files but scaled (size-adjust) to
+   Newsreader's width and given Newsreader's ascent/descent (73.5% / 26.5% of
+   the em), so line breaks and baselines mostly stay put across the switch.
+   No component styles needed to change, and nothing changes once Newsreader
+   has loaded. Notes:
+   - The numbers were tuned in Chrome on Windows by measuring every heading
+     with and without Newsreader (Georgia is the same font on macOS and iOS,
+     but those were not measured).
+   - Chrome applies size-adjust to the ascent/descent overrides as well, so
+     each override is Newsreader's value divided by that face's size-adjust.
+   - Newsreader's width follows its optical size (opsz tracks font-size), so
+     the bold faces that set the big headings get a different size-adjust per
+     viewport range; 600 (section headings) and 700 (page titles) are separate
+     faces because they are different widths in Newsreader.
+   - Where no Georgia is installed (Android, Linux) local() matches nothing,
+     these faces never load and the stack continues to 'Times New Roman' and
+     the generic serif exactly as before. */
+@font-face {
+  font-family: 'Georgia';
+  font-style: normal;
+  font-weight: 100 549;
+  src: local('Georgia');
+  size-adjust: 84%;
+  ascent-override: 87.5%;
+  descent-override: 31.55%;
+  line-gap-override: 0%;
+}
+@media (max-width: 767.98px) {
+  @font-face {
+    font-family: 'Georgia';
+    font-style: normal;
+    font-weight: 550 649;
+    src: local('Georgia Bold'), local('Georgia-Bold');
+    size-adjust: 83.5%;
+    ascent-override: 88.02%;
+    descent-override: 31.74%;
+    line-gap-override: 0%;
+  }
+}
+@media (max-width: 407.98px) {
+  @font-face {
+    font-family: 'Georgia';
+    font-style: normal;
+    font-weight: 650 900;
+    src: local('Georgia Bold'), local('Georgia-Bold');
+    size-adjust: 87%;
+    ascent-override: 84.48%;
+    descent-override: 30.46%;
+    line-gap-override: 0%;
+  }
+}
+@media (min-width: 408px) and (max-width: 767.98px) {
+  @font-face {
+    font-family: 'Georgia';
+    font-style: normal;
+    font-weight: 650 900;
+    src: local('Georgia Bold'), local('Georgia-Bold');
+    size-adjust: 88.5%;
+    ascent-override: 83.05%;
+    descent-override: 29.94%;
+    line-gap-override: 0%;
+  }
+}
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  @font-face {
+    font-family: 'Georgia';
+    font-style: normal;
+    font-weight: 550 649;
+    src: local('Georgia Bold'), local('Georgia-Bold');
+    size-adjust: 84.5%;
+    ascent-override: 86.98%;
+    descent-override: 31.36%;
+    line-gap-override: 0%;
+  }
+}
+@media (min-width: 1280px) {
+  @font-face {
+    font-family: 'Georgia';
+    font-style: normal;
+    font-weight: 550 649;
+    src: local('Georgia Bold'), local('Georgia-Bold');
+    size-adjust: 85%;
+    ascent-override: 86.47%;
+    descent-override: 31.18%;
+    line-gap-override: 0%;
+  }
+}
+/* Bold (page titles) from tablet up. Each range uses the value at which the
+   fewest page titles break their lines differently in the two fonts, found by
+   comparing every page (all 17) at every viewport width. A value fitted to a
+   few pages or a few widths only moves the problem to the others, so re-run
+   that comparison across all pages before changing one. A few titles are too
+   close to the edge of their box for any value (on phones as well) and are
+   given a narrower box instead: see headlineClassName in
+   WorkflowAutomation.tsx, AppDevelopment.tsx and caseStudies.ts. */
+@media (min-width: 768px) and (max-width: 899.98px) {
+  @font-face {
+    font-family: 'Georgia';
+    font-style: normal;
+    font-weight: 650 900;
+    src: local('Georgia Bold'), local('Georgia-Bold');
+    size-adjust: 89%;
+    ascent-override: 82.58%;
+    descent-override: 29.78%;
+    line-gap-override: 0%;
+  }
+}
+@media (min-width: 900px) and (max-width: 1023.98px) {
+  @font-face {
+    font-family: 'Georgia';
+    font-style: normal;
+    font-weight: 650 900;
+    src: local('Georgia Bold'), local('Georgia-Bold');
+    size-adjust: 91%;
+    ascent-override: 80.77%;
+    descent-override: 29.12%;
+    line-gap-override: 0%;
+  }
+}
+@media (min-width: 1024px) {
+  @font-face {
+    font-family: 'Georgia';
+    font-style: normal;
+    font-weight: 650 900;
+    src: local('Georgia Bold'), local('Georgia-Bold');
+    size-adjust: 90%;
+    ascent-override: 81.67%;
+    descent-override: 29.44%;
+    line-gap-override: 0%;
+  }
+}
+@font-face {
+  font-family: 'Georgia';
+  font-style: italic;
+  font-weight: 100 549;
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  size-adjust: 88.2%;
+  ascent-override: 83.33%;
+  descent-override: 30.05%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Georgia';
+  font-style: italic;
+  font-weight: 550 900;
+  src: local('Georgia Bold Italic'), local('Georgia-BoldItalic');
+  size-adjust: 81.7%;
+  ascent-override: 89.96%;
+  descent-override: 32.44%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Inter';
@@ -259,9 +427,9 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    /* Georgia is metrically close to Newsreader, so the split-second before the
-       web font loads shows a near-identical serif instead of Times New Roman.
-       This removes the "funny letters" flash on client-side route changes. */
+    /* Until Newsreader has loaded (slow connections), headings show Georgia,
+       scaled to Newsreader's metrics by the 'Georgia' faces at the top of this
+       file, instead of Times New Roman. */
     font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
   }
 
@@ -269,27 +437,6 @@
     background: var(--lf-accent);
     color: var(--lf-surface);
   }
-}
-
-/* Lenis smooth scroll */
-html.lenis, html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
-.lenis.lenis-scrolling iframe {
-  pointer-events: none;
 }
 
 /* Focus states */
@@ -320,6 +467,96 @@ html[data-theme='dark'] #hero {
 }
 html[data-theme='halloween'] #hero {
   background: radial-gradient(120% 90% at 50% 30%, #1A1130 0%, #0B0712 72%) !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Homepage hero (HeroSection.tsx)
+   Phone/tablet: one column — copy, then the client-work visual, then the
+   trust line — with tight spacing so the visual peeks into the first screen.
+   Desktop: copy + trust line on the left, visual on the right, full height.
+   --------------------------------------------------------------------------- */
+.lf-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'copy' 'visual' 'trust';
+  row-gap: 2rem;
+  padding-top: calc(64px + 1.25rem);
+  padding-bottom: 3rem;
+}
+.lf-hero-copy { grid-area: copy; }
+.lf-hero-visual { grid-area: visual; }
+.lf-hero-trust { grid-area: trust; }
+
+.lf-hero-title {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+}
+.lf-hero-sub {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+@media (min-width: 640px) {
+  .lf-hero-grid {
+    row-gap: 2.5rem;
+    padding-top: calc(64px + 3rem);
+    padding-bottom: 4rem;
+  }
+  .lf-hero-sub {
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lf-hero-grid {
+    min-height: 100vh;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas: 'copy visual' 'trust visual';
+    align-content: center;
+    column-gap: 3.5rem;
+    row-gap: 1.75rem;
+    padding-top: calc(64px + 2.5rem);
+    padding-bottom: 3.5rem;
+  }
+  .lf-hero-visual { align-self: center; }
+  .lf-hero-trust { align-self: start; }
+  .lf-hero-title {
+    font-size: clamp(2.75rem, 4.4vw, 4rem);
+  }
+}
+
+/* CSS-only entrance on the hero's secondary elements: a short fade/rise.
+   Runs from first paint with no JS; disabled for reduced motion. */
+@keyframes lf-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.lf-hero-rise {
+  animation: lf-hero-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-hero-rise {
+    animation: none;
+  }
+}
+
+/* /work compact rows: a tool's blurb sits in a native <details> summary and is
+   clamped to one line until opened, so the full text is always in the HTML. */
+.lf-more > summary::-webkit-details-marker {
+  display: none;
+}
+.lf-more:not([open]) .lf-more-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* Soft ember glow behind large headings. */
@@ -418,6 +655,27 @@ html[data-theme='halloween'] .lf-theme-toggle {
   .lf-cobweb path {
     stroke-dasharray: none;
     animation: none;
+  }
+}
+
+/* Scroll reveal (src/lib/useReveal.ts): fade-and-rise / slide-in as a section
+   scrolls into view. The attribute is only ever set after mount, by the hook,
+   on elements that are below the viewport; it is never in prerendered markup.
+   Easing matches GSAP's power3.out. Only opacity and transform change. */
+[data-reveal='pending'] {
+  opacity: 0;
+  transform: translate3d(var(--lf-reveal-x, 0px), var(--lf-reveal-y, 0px), 0);
+}
+[data-reveal='in'] {
+  transition:
+    opacity var(--lf-reveal-duration, 0.7s) cubic-bezier(0.215, 0.61, 0.355, 1) var(--lf-reveal-delay, 0s),
+    transform var(--lf-reveal-duration, 0.7s) cubic-bezier(0.215, 0.61, 0.355, 1) var(--lf-reveal-delay, 0s);
+}
+@media print, (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
 

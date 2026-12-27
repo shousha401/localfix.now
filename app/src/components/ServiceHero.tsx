@@ -4,6 +4,9 @@ type Props = {
   eyebrow: string;
   headline: string;
   headlineAccent: string;
+  /** Extra classes for the <h1>, for a page whose headline needs its own width
+   *  (see WorkflowAutomation.tsx). */
+  headlineClassName?: string;
   subheadline: string;
   primaryCtaText: string;
   secondaryCtaText: string;
@@ -13,12 +16,14 @@ export default function ServiceHero({
   eyebrow,
   headline,
   headlineAccent,
+  headlineClassName,
   subheadline,
   primaryCtaText,
   secondaryCtaText,
 }: Props) {
   return (
     <section
+      data-track-location="hero"
       className="relative flex items-center justify-center overflow-hidden"
       style={{
         minHeight: '88vh',
@@ -41,7 +46,7 @@ export default function ServiceHero({
         </span>
 
         <h1
-          className="mt-6"
+          className={headlineClassName ? `mt-6 ${headlineClassName}` : 'mt-6'}
           style={{
             fontFamily: "'Newsreader', Georgia, 'Times New Roman', serif",
             fontWeight: 700,

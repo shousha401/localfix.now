@@ -132,7 +132,7 @@ export const workflowAutomation: ServiceContent = {
   problem: {
     overline: 'THE REAL COST',
     headline: "The busywork isn't free — it's costing you the day",
-    body: `It rarely feels like a crisis. It's ten minutes confirming an appointment, five copying a lead into a spreadsheet, another stretch reminding a customer about a quote. Stacked across a week, that's the number the McKinsey Global Institute points to: 20-plus hours local businesses lose to work a computer could handle. It's the reason you answer emails after dinner and can't take a real day off. The work isn't hard. It's just endless — and it scales right alongside you.`,
+    body: `It rarely feels like a crisis. It's ten minutes confirming an appointment, five copying a lead into a spreadsheet, another stretch reminding a customer about a quote. Stacked across a week, it adds up to hours of work a computer could handle — the McKinsey Global Institute estimates that about half of the activities people are paid to do could be automated with technology that already exists. It's the reason you answer emails after dinner and can't take a real day off. The work isn't hard. It's just endless — and it scales right alongside you.`,
   },
   details: {
     eyebrow: 'WHAT AUTOMATION DOES',
@@ -186,7 +186,7 @@ export const workflowAutomation: ServiceContent = {
     {
       question: 'How much time will this really save me?',
       answer:
-        'Most local businesses lose 20-plus hours a week to automatable tasks, per the McKinsey Global Institute, and well-built automation typically wins back 5 to 15 of those hours every week. Your exact number depends on how much manual work I move off your plate, which I map out in the free review.',
+        'The McKinsey Global Institute estimates that about half of the activities people are paid to do could be automated with technology that already exists. For a small business, well-built automation typically wins back 5 to 15 hours every week. Your exact number depends on how much manual work I move off your plate, which I map out in the free review.',
     },
     {
       question: 'Do I have to replace the software I already use?',

@@ -16,7 +16,7 @@ const aboutSchema = {
       name: 'Eslam Shousha',
       jobTitle: 'Founder & Web Developer',
       worksFor: { '@id': 'https://localfix.now/#business' },
-      image: 'https://localfix.now/projects/pic.jpeg',
+      image: 'https://localfix.now/projects/founder.jpg',
       url: 'https://localfix.now/about',
     },
     {

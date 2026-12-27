@@ -5,8 +5,22 @@ export type ProjectImage = {
   position?: string;
 };
 
+/** What kind of work it is — drives the /work filter chips (`?type=`). */
+export type WorkCategory = 'websites' | 'stores' | 'apps' | 'systems';
+/** Who it was built for — drives the /work section grouping. */
+export type ProjectOrigin = 'client' | 'product' | 'in-house';
+
+export const workCategories: { value: WorkCategory; label: string }[] = [
+  { value: 'websites', label: 'Websites' },
+  { value: 'stores', label: 'Stores' },
+  { value: 'apps', label: 'Apps' },
+  { value: 'systems', label: 'Business systems' },
+];
+
 export type Project = {
   slug: string;
+  category: WorkCategory;
+  origin: ProjectOrigin;
   title: string;
   fullTitle?: string;
   tags: string[];
@@ -29,6 +43,8 @@ export type Project = {
  *  don't have company-safe screenshots (yet). If one gains screenshots,
  *  promote it to a full `projects` entry and remove it here. */
 export type ShippedTool = {
+  category: WorkCategory;
+  origin: ProjectOrigin;
   title: string;
   blurb: string;
   techStack: string;
@@ -38,6 +54,8 @@ export type ShippedTool = {
 const projects: Project[] = [
   {
     slug: 'shoushatv',
+    category: 'apps',
+    origin: 'product',
     title: 'ShoushaTV',
     fullTitle: 'ShoushaTV — TV & Mobile App',
     tags: ['TV App', 'Mobile App', 'Video Player', 'Private Beta'],
@@ -92,6 +110,8 @@ const projects: Project[] = [
   },
   {
     slug: 'alhambra-guide-platform',
+    category: 'websites',
+    origin: 'client',
     title: 'Alhambra Guide Platform',
     tags: ['Website', 'Bilingual', 'Tour Booking'],
     description:
@@ -129,6 +149,8 @@ const projects: Project[] = [
   },
   {
     slug: 'operations-hub-internal-it-operations-platform',
+    category: 'systems',
+    origin: 'in-house',
     title: 'Operations Hub',
     fullTitle: 'Operations Hub — Internal IT Operations Platform',
     tags: ['Internal Platform', 'IT Operations', 'Dashboard', 'Bilingual'],
@@ -167,6 +189,8 @@ const projects: Project[] = [
   },
   {
     slug: 'shoushabox-production-system',
+    category: 'systems',
+    origin: 'in-house',
     title: 'ShoushaBox',
     fullTitle: 'ShoushaBox — Digital Production Management System',
     tags: ['Production System', 'Warehouse Workflow', 'Live Dashboard', 'ERP Integration'],
@@ -226,6 +250,8 @@ const projects: Project[] = [
   },
   {
     slug: 'delivery-verification-system',
+    category: 'apps',
+    origin: 'in-house',
     title: 'Delivery Verification System',
     tags: ['Mobile App', 'Logistics', 'Dashboard', 'Offline Workflow'],
     description:
@@ -285,6 +311,8 @@ const projects: Project[] = [
   },
   {
     slug: 'sanad-legal-ai-platform',
+    category: 'apps',
+    origin: 'product',
     title: 'Sanad Legal AI Platform',
     tags: ['AI Platform', 'Legal Tech', 'Arabic/English'],
     description:
@@ -322,12 +350,14 @@ const projects: Project[] = [
   },
   {
     slug: 'kings-county-water-district',
+    category: 'websites',
+    origin: 'client',
     title: 'Kings County Water District',
     fullTitle: 'Kings County Water District — Public Agency Website',
     tags: ['Website', 'Local Business', 'Bilingual', 'Accessibility'],
     description:
       'Full website rebuild for a California public water agency — replacing a dated early-2000s site with a fast, responsive, bilingual React app.',
-    techStack: 'React · Vite · TypeScript · Tailwind · React Router',
+    techStack: 'React · Vite · TypeScript · Tailwind · React Router · Supabase',
     images: [
       {
         src: '/projects/kcwd-home.jpg',
@@ -354,13 +384,15 @@ const projects: Project[] = [
     lightFrame: true,
     details: {
       built:
-        'A five-page responsive site — home, board of directors with a tabbed agenda and minutes archive, projects, policies, and contact — rebuilt from an early-2000s Adobe Muse site into a modern, accessible, English / Spanish React app.',
+        'A five-page responsive site — home, board of directors with a tabbed agenda and minutes archive, projects, policies, and contact — rebuilt from an early-2000s Adobe Muse site into a modern, accessible, English / Spanish React app, plus a staff portal with two-step sign-in, so the district publishes agendas, minutes, and policies without a developer.',
       value:
         'Residents and landowners can find board meetings, district projects, and policy documents on any device, in English or Spanish, on a site that finally loads fast and meets modern accessibility expectations.',
     },
   },
   {
     slug: 'avila-infrastructure',
+    category: 'websites',
+    origin: 'client',
     title: 'Avila Infrastructure & Contracting',
     fullTitle: 'Avila Infrastructure & Contracting — Utility & Electrical Contractor Website',
     tags: ['Website', 'Local Business', 'Lead Capture', 'Local SEO'],
@@ -413,6 +445,8 @@ const projects: Project[] = [
   },
   {
     slug: 'bullard-knights-softball',
+    category: 'websites',
+    origin: 'client',
     title: 'Bullard Knights Softball',
     fullTitle: 'Bullard Knights Softball — High School Athletics Website',
     tags: ['Website', 'Local Business', 'Events', 'Accessibility'],
@@ -465,12 +499,14 @@ const projects: Project[] = [
   },
   {
     slug: 'pirata-goods',
+    category: 'stores',
+    origin: 'client',
     title: 'Pirata Goods',
     fullTitle: 'Pirata Goods — Leather Goods E-Commerce',
     tags: ['E-Commerce', 'Website', 'Admin CMS', 'Checkout'],
     description:
       'Full e-commerce site for a handcrafted leather brand — storefront, cart, cash-on-delivery checkout, and a complete admin CMS in one Next.js app.',
-    techStack: 'Next.js · TypeScript · Tailwind · Vercel',
+    techStack: 'Next.js · TypeScript · Tailwind · PostgreSQL (Neon) · Drizzle · Vercel',
     images: [
       {
         src: '/projects/pirata-home.jpg',
@@ -506,6 +542,7 @@ const projects: Project[] = [
         'Cash-on-delivery checkout with server-side price validation',
         'Order confirmation emails',
         'Admin CMS for products and photos',
+        'Admin sign-in by emailed link with two-step verification',
       ],
       value: [
         'Owner manages the whole catalogue without a developer',
@@ -517,6 +554,8 @@ const projects: Project[] = [
   },
   {
     slug: 'refined-stitchery',
+    category: 'stores',
+    origin: 'client',
     title: 'Refined Stitchery',
     fullTitle: 'Refined Stitchery — Embroidery & Personalisation Storefront',
     tags: ['E-Commerce', 'Website', 'Admin Portal', 'Stripe'],
@@ -567,6 +606,8 @@ const projects: Project[] = [
   },
   {
     slug: 'formulation-batch-builder',
+    category: 'systems',
+    origin: 'in-house',
     title: 'Formulation Batch Builder',
     fullTitle: 'Formulation Batch Builder — Live-Inventory Blend Optimizer',
     tags: ['Automation', 'Optimization', 'Live Inventory', 'Manufacturing'],
@@ -619,6 +660,8 @@ const projects: Project[] = [
   },
   {
     slug: 'ask-jd-ai-assistant',
+    category: 'systems',
+    origin: 'in-house',
     title: 'Ask JD',
     fullTitle: 'Ask JD — On-Prem AI Assistant for ERP & Warehouse Data',
     tags: ['AI Assistant', 'RAG', 'Natural Language', 'On-Prem'],
@@ -668,6 +711,8 @@ const projects: Project[] = [
   },
   {
     slug: 'cmp-plus-cmms',
+    category: 'systems',
+    origin: 'in-house',
     title: 'Cmp-Plus',
     fullTitle: 'Cmp-Plus — In-House Maintenance Management System (CMMS)',
     tags: ['Internal Platform', 'CMMS', 'Inventory', 'Work Orders'],
@@ -721,6 +766,8 @@ const projects: Project[] = [
   },
   {
     slug: 'digital-receiving-log',
+    category: 'systems',
+    origin: 'in-house',
     title: 'Digital Receiving Log',
     fullTitle: 'Digital Receiving Log — Paper Form to Audit-Ready Records',
     tags: ['Internal Tool', 'Compliance', 'Food Safety', 'PDF'],
@@ -772,6 +819,8 @@ const projects: Project[] = [
   },
   {
     slug: 'the-meat-up-online-ordering',
+    category: 'stores',
+    origin: 'client',
     title: 'The Meat Up — Online Ordering',
     fullTitle: 'The Meat Up — Online Pickup Ordering',
     tags: ['Web App', 'Online Ordering', 'Payments', 'Launching'],
@@ -812,7 +861,7 @@ const projects: Project[] = [
         'Counter queue that chimes, reads each new order aloud, and repeats until someone taps “Got it”',
         'Cancel flow: instant before the cut, a manager request after — and the counter hears every one',
         'Guest checkout with no passwords, plus role- and store-based staff access',
-        '570 automated tests on a real database, and a 500-order load test with zero failed requests',
+        '660+ automated tests on a real database, and a 500-order load test with zero failed requests',
         'Encrypted nightly off-site backups with a tested restore',
       ],
       value: [
@@ -827,6 +876,8 @@ const projects: Project[] = [
   },
   {
     slug: 'staff-scheduling-tips-app',
+    category: 'apps',
+    origin: 'client',
     title: 'The Meat Up — Staff App',
     fullTitle: 'The Meat Up — Staff Scheduling & Tips App',
     tags: ['Web App', 'Mobile-First', 'Scheduling', 'Client Project'],
@@ -881,7 +932,49 @@ const projects: Project[] = [
     },
   },
   {
+    slug: 'the-meat-up-nutrition',
+    category: 'websites',
+    origin: 'client',
+    title: 'The Meat Up — Nutrition Pages',
+    fullTitle: 'The Meat Up — Ingredients & Nutrition Facts Site',
+    tags: ['Website', 'Food Labeling', 'Admin CMS', 'Client Project'],
+    description:
+      'A public ingredients, allergens, and nutrition-facts site for The Meat Up, a two-location butcher shop — built so one QR code on the packaging opens the catalog, and shop staff keep every product up to date themselves.',
+    techStack: 'Next.js · TypeScript · Tailwind · PostgreSQL · Railway',
+    images: [
+      { src: '/projects/meatup-nutrition-catalog.png', alt: 'The Meat Up nutrition catalog with a search box, a category filter, and a tile for each product label', fit: 'cover', position: 'center top' },
+      { src: '/projects/meatup-nutrition-product.png', alt: 'Product page with the allergen statement, the ingredients, and a nutrition facts table', fit: 'cover', position: 'center top' },
+      { src: '/projects/meatup-nutrition-mobile.png', alt: 'Product page on a phone with the product label, net weight, and allergen statement', fit: 'contain', position: 'center top' },
+    ],
+    liveUrl: 'https://nutrition.themeatup.com',
+    detailUrl: null,
+    isPrivate: false,
+    lightFrame: true,
+    details: {
+      summary:
+        'A small public site where customers look up the ingredients, allergens, and nutrition facts for every Meat Up product — designed around one QR code on the packaging, with an admin the shop runs without a developer.',
+      built: [
+        'Product catalog with search and a category filter that still lists everything without JavaScript',
+        'Product pages with the allergen statement, ingredients, nutrition facts table, and an optional spec-sheet PDF',
+        'Permanent product links that never change once a product is published',
+        'Admin for shop staff to add, edit, hide, and discontinue products, with photo and label uploads',
+        'Publishing blocked until the required label fields are filled in and checked against the physical label',
+        'Edit history showing who changed what, with before and after values',
+        'Sign-in lockout after repeated failed attempts',
+        'A clear “temporarily unavailable” page instead of partial product data if the database is down',
+      ],
+      value: [
+        'Customers can check allergens and ingredients from their phone',
+        'Shop staff keep product information current without a developer',
+        'A product cannot go public with missing label data',
+        'Every change is recorded, so the shop can see who edited a label and when',
+      ],
+    },
+  },
+  {
     slug: 'breadcrumb-field-sales-app',
+    category: 'apps',
+    origin: 'in-house',
     title: 'Breadcrumb',
     fullTitle: 'Breadcrumb — Field Sales App for a Foodservice Distributor',
     tags: ['Mobile App', 'Field Sales', 'Maps', 'Pre-Pilot'],
@@ -923,7 +1016,7 @@ const projects: Project[] = [
         'Visit plans, follow-ups, and visit-frequency targets',
         'New-opening leads from state liquor-license data',
         'Read-only nightly sync from the ERP and warehouse systems',
-        '1,400+ automated tests plus a five-device screenshot check',
+        '1,500+ automated tests plus a 225-screenshot check across five device profiles',
       ],
       value: [
         'Reps see an account’s history and alerts before they walk in',
@@ -937,6 +1030,8 @@ const projects: Project[] = [
   },
   {
     slug: 'snapbox-qc-photo-hub',
+    category: 'systems',
+    origin: 'in-house',
     title: 'SnapBox',
     fullTitle: 'SnapBox — QC Photo Hub for the Production Floor',
     tags: ['Internal Tool', 'Tablets', 'Quality Control', 'Real-Time'],
@@ -991,6 +1086,8 @@ const projects: Project[] = [
   },
   {
     slug: 'shousha-hub-launchpad-fleet-monitor',
+    category: 'systems',
+    origin: 'in-house',
     title: 'Shousha-Hub',
     fullTitle: 'Shousha-Hub — Company Launchpad & Fleet Monitor',
     tags: ['Internal Platform', 'Monitoring', '3D', 'Dashboard'],
@@ -1045,29 +1142,32 @@ const projects: Project[] = [
   },
 ];
 
-/** Display order for the full portfolio on /work. */
+/** Display order for the full portfolio on /work: client work first, then my
+ *  own products, then in-house business systems (Work.tsx groups by
+ *  `origin`, so keep each group together). */
 const projectOrder = [
-  // Staged — fully written above but hidden until its screenshots are added to
-  // public/projects/ (see SCREENSHOTS-TODO.md). Uncomment the slug to publish
-  // it as the FIRST card, and remove its ShippedTool card from `shippedTools`.
-  // 'shoushatv',
+  // Client work
   'kings-county-water-district',
+  'pirata-goods',
+  'staff-scheduling-tips-app',
+  'the-meat-up-online-ordering',
+  'the-meat-up-nutrition',
   'avila-infrastructure',
   'bullard-knights-softball',
-  'shoushabox-production-system',
-  'the-meat-up-online-ordering',
-  'staff-scheduling-tips-app',
-  'pirata-goods',
-  'formulation-batch-builder',
-  'sanad-legal-ai-platform',
   'refined-stitchery',
+  'alhambra-guide-platform',
+  // My own products
+  'shoushatv',
+  'sanad-legal-ai-platform',
+  // In-house business systems
+  'shoushabox-production-system',
+  'formulation-batch-builder',
   'delivery-verification-system',
   'breadcrumb-field-sales-app',
   'snapbox-qc-photo-hub',
   'shousha-hub-launchpad-fleet-monitor',
   'digital-receiving-log',
   'cmp-plus-cmms',
-  'alhambra-guide-platform',
   'operations-hub-internal-it-operations-platform',
   // Staged — fully written above but hidden until its screenshots are added to
   // public/projects/ (see SCREENSHOTS-TODO.md). Uncomment the slug to publish,
@@ -1075,15 +1175,23 @@ const projectOrder = [
   // 'ask-jd-ai-assistant',
 ];
 
-/** Featured subset shown on the homepage and /about — the strongest mix of
- *  public sites, internal systems, e-commerce, AI, and automation. The first
- *  slug renders as the full-width lead card. */
+/** Client results featured on the homepage and /about (RecentWork.tsx). The
+ *  first slug renders as the lead card; each should have a case study. */
 const featuredOrder = [
   'kings-county-water-district',
-  'shoushabox-production-system',
   'pirata-goods',
-  'sanad-legal-ai-platform',
-  'formulation-batch-builder',
+  'staff-scheduling-tips-app',
+  'avila-infrastructure',
+  'bullard-knights-softball',
+];
+
+/** Screenshots for the homepage's "business software" summary card — one
+ *  from each of a few in-house systems (first image of each). */
+const systemsCollageOrder = [
+  'shoushabox-production-system',
+  'snapbox-qc-photo-hub',
+  'shousha-hub-launchpad-fleet-monitor',
+  'breadcrumb-field-sales-app',
 ];
 
 function bySlugOrder(order: string[]): Project[] {
@@ -1094,35 +1202,37 @@ function bySlugOrder(order: string[]): Project[] {
 
 export const orderedProjects = bySlugOrder(projectOrder);
 export const featuredProjects = bySlugOrder(featuredOrder);
+export const systemsCollageProjects = bySlugOrder(systemsCollageOrder);
 
 /** Shipped work without company-safe screenshots — shown as text cards on /work. */
 export const shippedTools: ShippedTool[] = [
   {
+    category: 'systems',
+    origin: 'in-house',
     title: 'Smokehouse Oven Monitor & QA Reports',
     blurb:
       'A live view of four industrial smokehouse ovens, read off the controller cable in listen-only mode so nothing can ever reach the ovens. Shows every oven’s temperatures, humidity and current program step, keeps a full cook history, counts every alarm, and sends an email alert when a cook drifts off its usual pattern. QA turns any past cook into a PDF or Excel batch report with every channel at the interval they pick, decoded from the oven system’s own database and checked against its screen with zero mismatches.',
     techStack: 'Node.js · serial protocol decoding · Python · Firebird · PDF & Excel reports',
   },
   {
-    title: 'ShoushaTV — TV & Mobile App',
-    blurb:
-      'A full 10-foot television app built for the remote: D-pad navigation, EPG/XMLTV program guide, favorites, watch history, and catch-up TV — with an ExoPlayer video layer and a stream-recovery state machine tuned for low-cost TV hardware. Ships completely empty: no bundled content, plays only from credentials the user enters. On Android TV and Fire TV by direct install, with an iOS beta in TestFlight.',
-    techStack: 'React Native (Expo) · ExoPlayer · Android TV / Fire TV · iOS (TestFlight beta)',
-    status: 'Private beta',
-  },
-  {
+    category: 'systems',
+    origin: 'in-house',
     title: 'Production Scheduling Report',
     blurb:
       'Tells the team what to make and how much — days ahead. Reads live inventory and open orders, factoring FIFO, partial lots, shelf life, and order risk. Checked daily by production and ownership.',
     techStack: 'Node.js · React · SQLite',
   },
   {
+    category: 'systems',
+    origin: 'in-house',
     title: 'Customer Production Reports',
     blurb:
       'Automated production reports for two customers: raw trim ground, finished goods packed and yield per day and per product, with every raw lot traced through processing to its finished lot, lot balance and billing. Pulled from the warehouse system on a schedule, reviewed on a web page with read-only sign-in, and sent out as a workbook.',
     techStack: 'Python · PostgreSQL · scheduled pulls · Excel workbooks',
   },
   {
+    category: 'systems',
+    origin: 'in-house',
     title: 'Ask JD — On-Prem AI Assistant',
     blurb:
       'A natural-language assistant over ERP and warehouse data. Ask a question in plain English, get an answer grounded in real records — with a full audit log, and nothing leaving the building.',
@@ -1130,36 +1240,48 @@ export const shippedTools: ShippedTool[] = [
     status: 'Internal pilot',
   },
   {
+    category: 'systems',
+    origin: 'in-house',
     title: 'Product Value Tool',
     blurb:
       'Instant last-price lookup across two pricing tiers, so sales and purchasing always quote from the latest number instead of digging through old invoices.',
     techStack: 'Node.js · Express · SQLite',
   },
   {
+    category: 'systems',
+    origin: 'in-house',
     title: 'Warehouse Location Feed',
     blurb:
       'Type a bin code and see exactly what sits on that rack right now — items, cases, fresh/frozen/tempering state and how long each pallet has been in it, with scannable barcodes. Every shift opens on a Today board that spells each job out down to which pallet is in which bin, and still shouts about yesterday’s work nobody ticked off.',
     techStack: 'Node.js · Express · read-only warehouse API · role-based login',
   },
   {
+    category: 'systems',
+    origin: 'in-house',
     title: 'Break & Lunch Compliance Tracker',
     blurb:
       'Watches up to four break and lunch windows per worker and nudges the site manager the moment one is due. A missed break becomes a meal-break compliance record, managers get a 5 PM summary email, and a live per-site board shows every break green, yellow, or red — built to switch to payroll clock punches without changing the board.',
     techStack: 'Node.js · Express · node-cron · email alerts',
   },
   {
+    category: 'systems',
+    origin: 'in-house',
     title: 'Supplier Document Tracker',
     blurb:
       'Replaces a stack of per-category Excel workbooks with one shared tracker: which supplier has which required document on file, what is about to expire, and what is missing — across ingredients, raw material, packaging, and services. Per-person sign-in with viewer, editor, and admin roles.',
     techStack: 'Python · FastAPI · PostgreSQL · role-based login',
   },
   {
+    category: 'systems',
+    origin: 'in-house',
     title: 'Receiving Label Generator',
     blurb:
       'A single-page tool for inspectors: fill in a short form — PO, item, lot, dates — and print a scannable GS1-128 pallet label that meets a customer’s receiving requirements, including mixed pallets. No install, no login, works offline, and ships with a printable step-by-step team guide.',
     techStack: 'HTML · JavaScript · GS1-128 barcodes · works offline',
   },
   {
+    category: 'systems',
+    origin: 'in-house',
     title: 'Best-By Watch',
     blurb:
       'Mirrors every case of the watched product groups from the warehouse system each night, works out days left to best-by, and surfaces the lots that have entered the decision window — so short-dated product gets a decision instead of a surprise.',
@@ -1167,6 +1289,8 @@ export const shippedTools: ShippedTool[] = [
     status: 'Phase 1 live',
   },
   {
+    category: 'websites',
+    origin: 'client',
     title: 'Custom WordPress Theme',
     blurb:
       'A full brand redesign built from scratch — sticky navigation, video hero, hover cards, and a fully responsive layout matched to the client’s spec.',
@@ -1175,4 +1299,14 @@ export const shippedTools: ShippedTool[] = [
 ];
 
 /** Everything shipped: full showcase projects (including staged) + text-only tools. */
-export const totalShippedCount = projects.length + shippedTools.length - 2; // Ask JD + ShoushaTV counted once (staged, with interim text cards)
+export const totalShippedCount = projects.length + shippedTools.length - 1; // Ask JD counted once (staged, with an interim text card)
+
+/** How many published items (full projects + text-only tools) fall in each
+ *  /work filter category. */
+export const categoryCounts = [...orderedProjects, ...shippedTools].reduce(
+  (counts, item) => {
+    counts[item.category] += 1;
+    return counts;
+  },
+  { websites: 0, stores: 0, apps: 0, systems: 0 } as Record<WorkCategory, number>,
+);

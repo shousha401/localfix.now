@@ -1,10 +1,31 @@
-import { type CSSProperties, type FormEvent, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, type FormEvent, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MessageCircle, Mail, Clock } from 'lucide-react';
+import { trackEvent } from '../lib/analytics';
+import { useReveal } from '../lib/useReveal';
+import StickyContactBar from '../components/StickyContactBar';
 
-gsap.registerPlugin(ScrollTrigger);
+// Name of the hidden anti-spam field. Keep it a meaningless token: browser
+// autofill fills hidden fields whose name looks like a real one (it filled
+// "company-website" with the visitor's company name), and the server then
+// drops the message as spam.
+const HONEYPOT_NAME = 'lf_t9';
+
+/** True when the browser's autofill put the field's current value there. */
+function isAutofilled(el: HTMLInputElement): boolean {
+  // Each selector in its own try: an unsupported one throws.
+  try {
+    if (el.matches(':autofill')) return true;
+  } catch {
+    // not supported
+  }
+  try {
+    if (el.matches(':-webkit-autofill')) return true;
+  } catch {
+    // not supported
+  }
+  return false;
+}
 
 export default function ContactFooterSection() {
   const navigate = useNavigate();
@@ -14,45 +35,18 @@ export default function ContactFooterSection() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('');
 
-  // Markup ships visible; gsap.from applies the pre-animation state at
-  // runtime only, so the prerendered contact info is never hidden for
-  // crawlers or no-JS visitors.
-  useLayoutEffect(() => {
-    if (!sectionRef.current) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const ctx = gsap.context(() => {
-      if (leftRef.current) {
-        gsap.from(leftRef.current, {
-          opacity: 0,
-          x: -30,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 80%',
-            toggleActions: 'play none none none',
-          },
-        });
-      }
-
-      if (rightRef.current) {
-        gsap.from(rightRef.current, {
-          opacity: 0,
-          x: 30,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 80%',
-            toggleActions: 'play none none none',
-          },
-        });
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  // The two columns slide in from either side as the section scrolls in
+  // (trigger: section top at 80% of the viewport). Markup ships visible, so
+  // the contact info is never hidden for crawlers or no-JS visitors; see
+  // useReveal for when anything is hidden at all.
+  useReveal(
+    sectionRef,
+    [
+      { ref: leftRef, from: 'left' },
+      { ref: rightRef, from: 'right' },
+    ],
+    { start: 0.8, duration: 0.8 },
+  );
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -60,13 +54,21 @@ export default function ContactFooterSection() {
     setErrorMessage('');
 
     const formData = new FormData(e.currentTarget);
+    // Nobody can reach the honeypot by hand, so a value there means a bot or
+    // the browser's autofill, and autofill is not a bot: send it empty then.
+    // Checked here, synchronously, while the autofill state is still current.
+    const honeypotInput = e.currentTarget.elements.namedItem(HONEYPOT_NAME);
+    const honeypotValue = formData.get(HONEYPOT_NAME);
+    const honeypot =
+      honeypotInput instanceof HTMLInputElement && isAutofilled(honeypotInput) ? '' : honeypotValue;
     const payload = {
       name: formData.get('name'),
       business: formData.get('business'),
       contact: formData.get('contact'),
+      website: formData.get('website'),
       need: formData.get('need'),
       message: formData.get('message'),
-      honeypot: formData.get('company-website'),
+      honeypot,
     };
 
     try {
@@ -85,6 +87,20 @@ export default function ContactFooterSection() {
       }
 
       if (data.ok === true) {
+        // Lead event: only the form id, the chosen option, whether a website
+        // was given, and the page. Never anything the visitor typed. Skipped
+        // when the honeypot was sent filled: the server dropped that message,
+        // so it is not a lead.
+        if (!honeypot) {
+          const need = formData.get('need');
+          const website = formData.get('website');
+          trackEvent('generate_lead', {
+            form_id: 'contact',
+            need: typeof need === 'string' && need ? need : 'not_selected',
+            has_website: typeof website === 'string' && website.trim().length > 0,
+            page_path: window.location.pathname,
+          });
+        }
         navigate('/thank-you');
       } else {
         setStatus('error');
@@ -117,6 +133,7 @@ export default function ContactFooterSection() {
   };
 
   return (
+    <>
     <section
       ref={sectionRef}
       id="contact"
@@ -252,6 +269,12 @@ export default function ContactFooterSection() {
             ) : (
               <form
                 id="review-form"
+                // POST so a submit before the script has loaded can't put the
+                // visitor's details into the page address (the default GET
+                // would). No action on purpose: the endpoint is only reached
+                // through the script, which keeps simple spam bots out.
+                method="post"
+                aria-labelledby="review-form-title"
                 onSubmit={handleSubmit}
                 className="flex flex-col gap-4 rounded-xl p-8"
                 style={{
@@ -260,6 +283,7 @@ export default function ContactFooterSection() {
                 }}
               >
                 <h3
+                  id="review-form-title"
                   style={{
                     fontFamily: "'Newsreader', Georgia, 'Times New Roman', serif",
                     fontWeight: 600,
@@ -270,12 +294,18 @@ export default function ContactFooterSection() {
                 >
                   Send me a message
                 </h3>
+                {/* Honeypot. The data-* attributes keep password managers
+                    (1Password, LastPass, Bitwarden, Dashlane) from filling it. */}
                 <input
                   type="text"
-                  name="company-website"
+                  name={HONEYPOT_NAME}
                   tabIndex={-1}
                   autoComplete="off"
                   aria-hidden="true"
+                  data-1p-ignore=""
+                  data-lpignore="true"
+                  data-bwignore=""
+                  data-form-type="other"
                   style={{
                     position: 'absolute',
                     left: '-10000px',
@@ -292,6 +322,7 @@ export default function ContactFooterSection() {
                   type="text"
                   name="name"
                   placeholder="Your name"
+                  autoComplete="name"
                   required
                   style={inputStyle}
                   onFocus={(e) => {
@@ -311,6 +342,7 @@ export default function ContactFooterSection() {
                   type="text"
                   name="business"
                   placeholder="Business name"
+                  autoComplete="organization"
                   style={inputStyle}
                   onFocus={(e) => {
                     e.target.style.borderColor = 'var(--lf-accent)';
@@ -330,6 +362,29 @@ export default function ContactFooterSection() {
                   name="contact"
                   placeholder="Phone or email"
                   required
+                  style={inputStyle}
+                  onFocus={(e) => {
+                    e.target.style.borderColor = 'var(--lf-accent)';
+                    e.target.style.boxShadow = '0 0 0 3px rgba(var(--lf-accent-rgb), 0.15)';
+                  }}
+                  onBlur={(e) => {
+                    e.target.style.borderColor = 'var(--lf-line)';
+                    e.target.style.boxShadow = 'none';
+                  }}
+                />
+                <label style={labelStyle} htmlFor="contact-website">
+                  Your website (optional)
+                </label>
+                <input
+                  id="contact-website"
+                  type="text"
+                  name="website"
+                  inputMode="url"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  placeholder="yourbusiness.com"
+                  maxLength={200}
                   style={inputStyle}
                   onFocus={(e) => {
                     e.target.style.borderColor = 'var(--lf-accent)';
@@ -367,14 +422,13 @@ export default function ContactFooterSection() {
                   <option>Something else</option>
                 </select>
                 <label style={labelStyle} htmlFor="contact-message">
-                  Message *
+                  Message (optional)
                 </label>
                 <textarea
                   id="contact-message"
                   name="message"
                   placeholder="Tell me what you need help with"
-                  required
-                  minLength={10}
+                  maxLength={2000}
                   rows={4}
                   style={{
                     ...inputStyle,
@@ -507,5 +561,7 @@ export default function ContactFooterSection() {
         </footer>
       </div>
     </section>
+    <StickyContactBar />
+    </>
   );
 }
