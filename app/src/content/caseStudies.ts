@@ -10,6 +10,9 @@ export type CaseStudy = {
   slug: string;
   /** The `projects` entry this case study expands on (images, stack, links). */
   projectSlug: string;
+  /** One-line result shown on project cards and related-work blocks. Must
+   *  restate a fact already in this case study — never a new claim. */
+  highlight: string;
   client: string;
   location: string;
   industry: string;
@@ -22,6 +25,9 @@ export type CaseStudy = {
     description: string;
   };
   headline: string;
+  /** Optional extra classes for the headline, e.g. a narrower box for one
+   *  that sits right at the edge of the column (see the Kings County entry). */
+  headlineClassName?: string;
   intro: string;
   challenge: string;
   /** Optional lead-in above the "What I built" bullets. */
@@ -32,6 +38,10 @@ export type CaseStudy = {
   results: string[];
   /** Optional closing note, e.g. what is being built next. */
   next?: string;
+  /** Client quote, shown on the case study page. ONLY wording the client has
+   *  approved, word for word, with their name as they want it shown. Never
+   *  paraphrase, invent or "tidy up" a quote; leave this out until one exists. */
+  quote?: { text: string; name: string; role?: string };
   related: { label: string; href: string }[];
 };
 
@@ -42,6 +52,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'kings-county-water-district',
     projectSlug: 'kings-county-water-district',
+    highlight: 'Website traffic up significantly since launch',
     client: 'Kings County Water District',
     location: 'Hanford, CA',
     industry: 'Public water agency',
@@ -53,6 +64,19 @@ export const caseStudies: CaseStudy[] = [
         'How I rebuilt Kings County Water District’s early-2000s site into a fast, bilingual website — traffic is up and every board document is a tap away.',
     },
     headline: 'A modern, bilingual website for Kings County Water District',
+    // In two width ranges one line of this headline sits at the edge of its
+    // column, fits in one font and not in the other, and so the headline
+    // changed height when Newsreader arrived. In each, a narrower box makes
+    // both fonts break it the way the real font does anyway.
+    // Phones up to 396px wide: "County Water District" is 349px in Newsreader
+    // but 339px in the fallback font, so it wrapped in one and not the other.
+    // In a 324px box both give: A modern, bilingual / website for Kings /
+    // County Water / District.
+    // From 1199px wide the headline is full size, and "A modern, bilingual
+    // website for" is then 2px too wide for the 852px column in Newsreader but
+    // still fits in the fallback font. In an 800px box both give: A modern,
+    // bilingual website / for Kings County Water / District.
+    headlineClassName: 'max-[396px]:max-w-[324px] min-[1199px]:max-w-[800px]',
     intro:
       'Kings County Water District manages and protects groundwater for landowners and communities across Kings County from its office in Hanford, CA. I rebuilt its early-2000s website into a fast, accessible site in English and Spanish.',
     challenge:
@@ -65,6 +89,7 @@ export const caseStudies: CaseStudy[] = [
       'Projects page for the district’s groundwater recharge basins, with stats and tables',
       'Policies page with the district’s policy documents',
       'Contact page so residents and landowners can reach the district',
+      'Staff portal with two-step sign-in, so the district publishes agendas, minutes, and policies without a developer',
       'Responsive on any device, built with modern accessibility in mind',
     ],
     stats: [
@@ -86,6 +111,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'avila-infrastructure',
     projectSlug: 'avila-infrastructure',
+    highlight: 'Their first website — estimate requests go straight to the owner’s inbox',
     client: 'Avila Infrastructure & Contracting',
     location: 'Lemoore, CA',
     industry: 'Electrical & utility contractor',
@@ -117,6 +143,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'bullard-knights-softball',
     projectSlug: 'bullard-knights-softball',
+    highlight: '180+ visitors in the first 5 days',
     client: 'Bullard Knights Softball',
     location: 'Fresno, CA',
     industry: 'High school athletics',
@@ -149,6 +176,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'the-meat-up',
     projectSlug: 'staff-scheduling-tips-app',
+    highlight: 'In daily use at both stores',
     client: 'The Meat Up',
     location: 'Fresno, CA',
     industry: 'Butcher shop',
@@ -186,6 +214,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'pirata-goods',
     projectSlug: 'pirata-goods',
+    highlight: 'From zero orders in six months to 10–15 customers a month, with no ads',
     client: 'Pirata Goods',
     location: 'Cairo, Egypt',
     industry: 'Leather goods e-commerce',
@@ -221,6 +250,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'refined-stitchery',
     projectSlug: 'refined-stitchery',
+    highlight: 'Stripe card payments live, with strong traffic since launch',
     client: 'Refined Stitchery',
     location: 'Kent, UK',
     industry: 'Embroidery & personalisation',
@@ -252,6 +282,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'alhambra-guide-platform',
     projectSlug: 'alhambra-guide-platform',
+    highlight: 'Every page in English and Spanish',
     client: 'Alhambra Official Guide',
     location: 'Granada, Spain',
     industry: 'Tourism',
@@ -284,6 +315,11 @@ export const caseStudies: CaseStudy[] = [
     related: [{ label: 'Web design', href: '/fresno-web-design' }],
   },
 ];
+
+/** The case study that expands on a given `projects` entry, if any. */
+export function caseStudyForProject(projectSlug: string): CaseStudy | undefined {
+  return caseStudies.find((item) => item.projectSlug === projectSlug);
+}
 
 export function getCaseStudy(slug: string | undefined): (CaseStudy & { project: Project }) | null {
   const study = caseStudies.find((item) => item.slug === slug);

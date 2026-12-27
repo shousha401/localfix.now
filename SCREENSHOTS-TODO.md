@@ -4,36 +4,38 @@
 Kings County Water District, Avila Infrastructure & Contracting (captured
 2026-09-11 from avilainfrastructure.com), Bullard Knights Softball (captured
 2026-10-07 from bullardsoftball.com), Pirata Goods, Refined Stitchery (public sites),
-plus **Formulation Batch Builder**, **Digital Receiving Log**,
+**The Meat Up — Nutrition Pages** (captured 2026-12-26 from
+nutrition.themeatup.com; see notes below), **ShoushaTV** (published
+2026-12-26), plus **Formulation Batch Builder**, **Digital Receiving Log**,
 **Cmp-Plus (CMMS)**, **The Meat Up — Staff App**, **The Meat Up — Online
 Ordering**, **Breadcrumb**, **SnapBox**, and **Shousha-Hub** (internal/client,
 captured with no company-identifying information; the last five run entirely
 on fictional demo data; see notes below).
 
-Two projects remain hidden (commented out of `projectOrder`):
+One project remains hidden (commented out of `projectOrder`): Ask JD.
 
-## ShoushaTV (TV & mobile app)  → slug `shoushatv`
+## ShoushaTV (TV & mobile app)  → slug `shoushatv` — PUBLISHED 2026-12-26
 
-Staged 2026-08-16 as part of the app-development positioning work. Its full
-project entry is written in `projects.ts`, and it currently appears on /work as
-a screenshot-less "Private beta" text card. It publishes as the FIRST portfolio
-card once captures land.
+Published 2026-12-26: `shoushatv-home.png`, `shoushatv-guide.png` and
+`shoushatv-player.png` are in `app/public/projects/` with their WebP
+variants, the slug is live in `projectOrder` (in the "My own products" group
+on /work, after client work), its interim text card was removed from
+`shippedTools`, and the `totalShippedCount` adjustment is back to `- 1`.
 
-Capture on real hardware (or emulator at TV resolution) with **demo/placeholder
-credentials only** — no real channel names, logos, or stream content. The copy's
-core claim is that the app ships empty and bundles no content; screenshots
-showing recognizable channels or programming would contradict that claim and
-create rights problems. Same spirit as the company-safe internal captures below.
+The capture rule still applies to any future ShoushaTV screenshots: demo or
+placeholder credentials only — no real channel names, logos, or stream
+content. The copy's core claim is that the app ships empty and bundles no
+content; screenshots showing recognizable channels or programming would
+contradict that claim and create rights problems.
 
-- `shoushatv-home.png`   — home screen, D-pad focus visible on a content rail
-- `shoushatv-guide.png`  — the EPG/XMLTV program guide grid
-- `shoushatv-player.png` — the player UI (controls overlay or recovery state)
+## The Meat Up — Nutrition Pages  → slug `the-meat-up-nutrition`
 
-**To publish it:** add its 3 images with the exact filenames above, run
-`npm run optimize:images` (from `app/`), then in `app/src/content/projects.ts`
-uncomment `'shoushatv'` at the top of `projectOrder`, remove its text card from
-`shippedTools`, change the `totalShippedCount` adjustment from `- 2` back to
-`- 1`, and bump the `/work` lastmod in `app/scripts/prerender.mjs`.
+Approved by the owner 2026-12-26. `meatup-nutrition-catalog.png`,
+`meatup-nutrition-product.png` (1600x1000) and `meatup-nutrition-mobile.png`
+(780x1688) were captured 2026-12-26 from the live public site
+(nutrition.themeatup.com). They show public product information only — the
+catalog, a product page, and a product page on a phone. No admin screens were
+captured.
 
 ## Ask JD (AI assistant)  → slug `ask-jd-ai-assistant`
 
@@ -46,7 +48,9 @@ machine — so it can't be captured here. Drop screenshots when you can run it:
 **To publish it:** add its 3 images with the exact filenames above, run
 `npm run optimize:images` (from `app/`), then in `app/src/content/projects.ts`
 uncomment its slug in `projectOrder` and remove its text card from
-`shippedTools` (it currently appears on /work as a screenshot-less card).
+`shippedTools` (it currently appears on /work as a screenshot-less card), then
+drop the `- 1` adjustment from `totalShippedCount` and bump the `/work`
+lastmod in `app/scripts/prerender.mjs`.
 
 ---
 

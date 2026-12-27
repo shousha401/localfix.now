@@ -1,8 +1,9 @@
 import ServiceHero from '../components/ServiceHero';
 import ProblemSection from '../sections/ProblemSection';
+import RelatedWork from '../components/RelatedWork';
+import { relatedWork } from '../content/relatedWork';
 import ServiceDetails from '../components/ServiceDetails';
 import HowItWorks from '../components/HowItWorks';
-import RecentWork from '../components/RecentWork';
 import AboutBlock from '../components/AboutBlock';
 import Faq from '../components/Faq';
 import ServiceSchema from '../components/ServiceSchema';
@@ -34,9 +35,9 @@ export default function WebsiteFixes() {
         secondaryCtaText="Text me - (559) 389-8850"
       />
       <ProblemSection {...content.problem} stat={null} />
+      <RelatedWork {...relatedWork.websiteFixes} />
       <ServiceDetails {...content.details} />
       <HowItWorks />
-      <RecentWork />
       <AboutBlock />
       <Faq items={content.faqs} />
       <ContactFooterSection />
