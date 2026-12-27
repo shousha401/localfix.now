@@ -149,8 +149,29 @@ export default function HeroSection({ onScrollTo }: HeroSectionProps) {
               letterSpacing: '-0.02em',
             }}
           >
-            <span style={{ color: 'var(--lf-ink)' }}>Web design for Fresno businesses.</span>{' '}
-            <span style={{ color: 'var(--lf-accent)' }}>Less busywork.</span>
+            {/* Each sentence is its own block, so the orange one always starts a
+                line and is never split. As one run of text the headline broke as
+                "Web design for Fresno / businesses. Less / busywork." on screens
+                1024–1242px wide, and in similar ways on 360px phones, large
+                phones and small tablets. The space between the two spans keeps
+                the H1's text the same.
+                text-balance evens out the first sentence when it needs more than
+                one line ("Web design for / Fresno businesses."). It never changes
+                how many lines there are.
+                The max-width: from 636 to 650px wide the first sentence fits on
+                one line in Newsreader (587px) but not in the fallback font
+                (603px), so the headline would lose a line when the font arrived.
+                In a 560px box both fonts use two lines up to 660px wide; from
+                661px both fit it on one. */}
+            <span
+              className="block text-balance max-[660px]:mx-auto max-[660px]:max-w-[560px]"
+              style={{ color: 'var(--lf-ink)' }}
+            >
+              Web design for Fresno businesses.
+            </span>{' '}
+            <span className="block" style={{ color: 'var(--lf-accent)' }}>
+              Less busywork.
+            </span>
           </h1>
 
           <p
